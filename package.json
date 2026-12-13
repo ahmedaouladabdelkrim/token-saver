@@ -1,0 +1,6 @@
+{
+  "name":"token-saver","version":"1.0.0","private":true,"type":"module","engines":{"node":">=20"},"bin":{"token-saver":"dist/index.js"},
+  "scripts":{"build":"tsc -p tsconfig.json","test":"npm run build && node --test test/*.test.mjs","prepare":"npm run build"},
+  "dependencies":{"tiktoken":"^1.0.22","typescript":"~5.9.3","fast-glob":"^3.3.3","commander":"^13.1.0"},
+  "devDependencies":{"@types/node":"^20.0.0"}
+}

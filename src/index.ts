@@ -77,7 +77,7 @@ cli.command("compress <file>").option("--level <level>").option("-o, --output <p
   const cfg = await config();
   if (!(await stat(file)).isFile()) throw new Error("compress expects a single file.");
   const [input] = await files([file], cfg.folders);
-  const level = compressionLevel(options.level ?? cfg.level ?? (cfg.model === "claude" ? "aggressive" : "safe"));
+  const level = compressionLevel(options.level ?? cfg.level ?? "safe");
   const output = compress(input.name, input.text, level);
   const destination = options.output ?? file + ".compressed.txt";
   await writeFile(destination, output, {flag:"wx"});
@@ -92,7 +92,7 @@ cli.command("run").option("--model <provider>").option("--level <level>").option
     const model = modelName(options.model ?? cfg.model);
     if (options.api && model !== "claude") throw new Error("--api requires --model claude.");
     if (options.workspaceWrite && model !== "codex") throw new Error("--workspace-write requires Codex.");
-    const level = compressionLevel(options.level ?? cfg.level ?? (model === "claude" ? "aggressive" : "safe"));
+    const level = compressionLevel(options.level ?? cfg.level ?? "safe");
     const inputs = await files(options.files, cfg.folders);
     const render = (compact: boolean) => inputs.map(f =>
       `--- ${JSON.stringify(f.name)} ---\n${compact ? compress(f.name, f.text, level) : f.text}`
@@ -100,7 +100,7 @@ cli.command("run").option("--model <provider>").option("--level <level>").option
     const context = render(true);
     console.error(stats(tokens(render(false)), tokens(context)));
     if (options.api) return runCachedClaude(context, options.prompt);
-    const input = `These are ${level}-compressed excerpts. Standalone console.log calls may be omitted. Verify suspected defects against the original files.\n\n` + context + "\n\nTask:\n" + options.prompt;
+    const input = `These are ${level}-compressed excerpts. Aggressive excerpts may omit implementation details. Verify suspected defects against the original files.\n\n` + context + "\n\nTask:\n" + options.prompt;
     if (model === "codex") await runCodex(input, options.skipGitRepoCheck, options.workspaceWrite);
     else await runClaude(input);
   });

@@ -11,7 +11,8 @@ import { runCachedClaude } from "../dist/providers/claude.js";
 test("safe compression preserves executed results, literal whitespace and argument effects", () => {
   const code = "let n = 0;\n\n// ordinary comment\nconsole.log('debug');\nconsole.log(++n);\nreturn [n, `a  b\n\nc`];";
   const compact = compress("a.js", code, "safe");
-  assert.doesNotMatch(compact, /debug|ordinary/);
+  assert.match(compact, /ordinary comment/);
+  assert.match(compact, /console\.log/);
   const execute = source => Function("console",source)({ log() {} });
   assert.deepEqual(execute(compact), execute(code));
   const shadow = "function f(console){ console.log('data'); }";
@@ -40,7 +41,7 @@ test("CLI estimates, ignores folders, writes files and pipes compressed context 
   assert.match(estimate.stdout,new RegExp("Total tokens: "+tokens(readFileSync(join(dir,"a.ts"),"utf8"))));
   assert.doesNotMatch(estimate.stdout,/vendor/);
   assert.equal(run("compress","a.ts").status,0);
-  assert.doesNotMatch(readFileSync(join(dir,"a.ts.compressed.txt"),"utf8"),/debug/);
+  assert.match(readFileSync(join(dir,"a.ts.compressed.txt"),"utf8"),/debug/);
   assert.notEqual(run("compress","a.ts").status,0);
   for (const provider of ["claude","codex"]) {
     writeFileSync(join(dir,provider),'#!/bin/sh\nprintf "%s\\n" "$@"\ncat\n',{mode:0o755});
@@ -56,7 +57,7 @@ test("CLI estimates, ignores folders, writes files and pipes compressed context 
     assert.match(result.stdout,/compressed excerpts/);
     assert.match(result.stdout,/const a=1;/);
     assert.match(result.stdout,/Task:\nreview/);
-    assert.doesNotMatch(result.stdout,/debug/);
+    assert.match(result.stdout,/debug/);
   }
 });
 
@@ -78,4 +79,19 @@ test("Anthropic request caches stable blocks and leaves the task outside the cac
     return Response.json({content:[],usage:{}});
   });
   await runCachedClaude("files","task");
+});
+
+test("safe mode keeps user-visible output, comments, literal text and return boundaries", () => {
+  const source = "function f(x) {\n    // Preserve units: seconds\n    console.log(   x   );\n    return\n    { answer: x };\n}\nf(   `two  spaces`   );";
+  const output = compress("a.js", source, "safe");
+  const execute = text => {
+    const logs = [];
+    const value = Function("console", text + "\nreturn f(42);")({log: x => logs.push(x)});
+    return {value, logs};
+  };
+  assert.deepEqual(execute(output), execute(source));
+  assert.match(output, /Preserve units: seconds/);
+  assert.ok(tokens(output) < tokens(source));
+  const jsx = "const label = <div> a   b\n c </div>;";
+  assert.match(compress("ui.tsx", jsx, "safe"), / a   b\n c /);
 });

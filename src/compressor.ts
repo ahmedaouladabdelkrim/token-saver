@@ -1,6 +1,8 @@
 import ts from "typescript";
 import { tokens } from "./estimator.js";
 
+import { compact } from "./compact.js";
+
 export type Level = "safe" | "aggressive";
 
 // Preserve comments interpreted by compilers, bundlers and linters.
@@ -12,6 +14,7 @@ export function compress(file: string, source: string, level: Level): string {
   if ((tree as ts.SourceFile & { parseDiagnostics: ts.Diagnostic[] }).parseDiagnostics.length) {
     return source;
   }
+  if (level === "safe") return compact(tree);
   let result = "";
   let end = 0;
   const imports = new Set<string>();

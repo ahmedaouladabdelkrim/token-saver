@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="238" viewBox="0 0 1080 238" role="img" aria-labelledby="title desc">
+<title id="title">token-saver</title><desc id="desc">TypeScript context compression for Claude Code and Codex</desc>
+<rect width="1080" height="238" rx="18" fill="#111c2a"/>
+<g fill="#62e7bf"><rect x="56" y="48" width="36" height="6"/><rect x="98" y="48" width="16" height="6"/></g>
+<text x="53" y="132" font-family="monospace" font-weight="700" font-size="76" fill="#f5f7fa">token-saver</text>
+<text x="57" y="182" font-family="sans-serif" font-size="23" fill="#bdd0d9">Context compression for Claude Code and Codex</text>
+<g fill="none" stroke="#4fdab2" stroke-width="5" stroke-linecap="round"><path d="M768 62h194m-194 25h143m-143 25h176m-176 25h118m-118 25h165m-165 25h92"/></g>
+</svg>
